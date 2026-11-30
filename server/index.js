@@ -83,7 +83,17 @@ async function start() {
   }
   await mongoose.connect(process.env.MONGODB_URI);
   await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
-  app.listen(port, () => console.info(`KaamBoli API listening on http://localhost:${port} (MongoDB connected)`));
+  const server = app.listen(port, () => console.info(`KaamBoli API listening on http://localhost:${port} (MongoDB connected)`));
+  server.on('error', (error) => {
+    if (error.code === 'EADDRINUSE') {
+      console.error(`Port ${port} is already in use. Stop the other process using this port, or set a different PORT in server/.env.`);
+    } else {
+      console.error(`KaamBoli API could not listen on port ${port}: ${error.message}`);
+    }
+    mongoose.disconnect().finally(() => {
+      process.exitCode = 1;
+    });
+  });
 }
 
 start().catch((error) => {
