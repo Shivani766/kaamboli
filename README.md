@@ -8,6 +8,7 @@ KaamBoli is a multi-user construction project management app for site supervisor
 - [Technology](#technology)
 - [Requirements](#requirements)
 - [Quick start](#quick-start)
+- [Docker Compose](#docker-compose)
 - [Configuration](#configuration)
 - [Getting started in the app](#getting-started-in-the-app)
 - [Voice assistant](#voice-assistant)
@@ -61,8 +62,9 @@ Proposed Wispr Flow Integration: Active construction sites suffer from heavy bac
 - **Backend:** Node.js, Express
 - **Database:** MongoDB via Mongoose
 - **Authentication:** bcryptjs, JWT, HTTP-only cookies
-- **Voice:** Browser Web Speech API and SpeechSynthesis API; optional Google Gemini API,Wisperflow API
+- **Voice:** Browser Web Speech API and SpeechSynthesis API; optional Google Gemini API
 - **Development:** npm workspaces and concurrently
+- **Containers:** Docker Compose, Node.js, and MongoDB
 
 The frontend development server proxies `/api` requests to the Express API at `http://localhost:5000`.
 
@@ -71,10 +73,31 @@ The frontend development server proxies `/api` requests to the Express API at `h
 - Node.js 18 or newer
 - npm
 - MongoDB, either a local MongoDB server or a hosted deployment
+- Docker Desktop (optional; recommended for the one-command run below)
 
-MongoDB must be reachable before starting the API. If it is unavailable or not configured, the API reports a clear startup/connection error rather than saving data elsewhere.
+MongoDB must be reachable before starting the API. Docker Compose starts MongoDB for you. For manual development, start a local MongoDB server first.
 
 ## Quick start
+
+### One-command Docker startup (no API key or `.env` file)
+
+Install Docker Desktop, clone this public repository, open a terminal in its root directory, and run:
+
+```bash
+docker compose up --build
+```
+
+Open **<http://localhost:3000>**. This port serves the KaamBoli Login/Register screen and Express API from the same app service; MongoDB runs in a separate container. Compose waits for MongoDB's health check before starting the app and stores database files in a persistent named volume. No `.env` file, Gemini key, or pre-configured JWT key is needed for this local demo.
+
+Stop the containers with `Ctrl+C`, or in another terminal run:
+
+```bash
+docker compose down
+```
+
+Your MongoDB data remains in the `mongodb_data` Docker volume when the containers stop. **Do not run `docker compose down -v` unless you intend to permanently delete that database volume.** When no JWT secret is configured, the development app generates a temporary one; sessions become invalid after the app container restarts. Do not use this development setup as a public production deployment.
+
+### Manual development
 
 From the project root, install the dependencies:
 
@@ -82,15 +105,13 @@ From the project root, install the dependencies:
 npm install
 ```
 
-Create a private local environment file on your machine (do not commit it):
+Start MongoDB locally. The API defaults to `mongodb://127.0.0.1:27017/kaamboli` and generates a temporary development JWT secret if `server/.env` is absent. To configure settings explicitly, copy the safe template into a private file:
 
 ```powershell
-New-Item -ItemType File -Path server/.env
+Copy-Item server/.env.example server/.env
 ```
 
-Add the required `PORT`, `MONGODB_URI`, and `JWT_SECRET` settings to this private file. Use a local MongoDB connection for local development and generate a random JWT secret of at least 32 characters. Do not put real credentials in a template, README, or GitHub. `GEMINI_API_KEY` is optional; voice parsing has an offline local parser. The authenticated backend still needs MongoDB and a JWT secret to run.
-
-Then run the frontend and API together:
+Run the frontend and API together:
 
 ```bash
 npm run dev
@@ -100,15 +121,33 @@ Open the Vite URL printed in the terminal (usually <http://localhost:5173>). The
 
 The first screen is Login/Register. Create your own account, sign in, create a project, and add workers before entering project records. No default project or demo data is inserted.
 
+## Docker Compose (no API key or `.env` file)
+
+The root `docker-compose.yml` runs:
+
+- **app** builds the React/Vite frontend, serves the built UI and Express API on container port `3000`, and publishes it at `http://localhost:3000`.
+- **mongo** runs MongoDB on the private Compose network; it is not exposed directly to the host.
+- **mongodb_data** is a named volume that persists database contents when containers stop or are recreated.
+
+Compose supplies the internal MongoDB URI and demo port. Gemini is optional, so voice parsing uses the local parser by default.
+
+| Command | Action |
+|---|---|
+| `docker compose up --build` | Build and start the app and database. |
+| `docker compose up --build -d` | Start both services in the background. |
+| `docker compose logs -f app` | Follow application logs. |
+| `docker compose down` | Stop containers while preserving the database volume. |
+| `docker compose down -v` | Stop containers and permanently delete the database volume. |
+
 ## Configuration
 
-Use the configuration table above to create `server/.env`. Never commit `server/.env` or paste credentials into frontend code. The repository ignores local environment files. No environment file or credential is needed for the public source-code repository; a running authenticated backend must be configured privately with MongoDB and JWT settings.
+Use the safe `server/.env.example` template for manual development. Keep real values in the ignored `server/.env`; never commit it or put credentials in the frontend. The public source repository contains no real credentials.
 
 | Variable | Required | Description |
 |---|---:|---|
 | `PORT` | No | Express API port. Defaults to `5000`. |
-| `MONGODB_URI` | Yes | MongoDB connection string for the application database. |
-| `JWT_SECRET` | Yes | Private random signing secret, at least 32 characters. Do not reuse the example value. |
+| `MONGODB_URI` | No for Compose/local defaults | MongoDB connection string. Defaults to local MongoDB outside Compose; Compose uses its private `mongo` service. |
+| `JWT_SECRET` | No for development; yes for production | Private random signing secret of at least 32 characters. Development generates a temporary value if unset; sessions expire when the app restarts. Production must set a private persistent value. |
 | `GEMINI_API_KEY` | No | Google Gemini API key. Without it, voice parsing uses the local parser. |
 | `GEMINI_MODEL` | No | Gemini model name; defaults to `gemini-2.0-flash`. |
 | `CLIENT_URL` | No | Allowed frontend origin(s), comma-separated. Defaults to `http://localhost:5173`; local development origins are also allowed outside production. |
@@ -116,6 +155,8 @@ Use the configuration table above to create `server/.env`. Never commit `server/
 | `RESET_FROM_EMAIL` | No | Verified sender address for password-recovery email. |
 
 Password reset email requires both `RESEND_API_KEY` and `RESET_FROM_EMAIL`. If email delivery is not configured, the reset UI reports that recovery is unavailable; configure email delivery before relying on password reset.
+
+For production, set `NODE_ENV=production`, configure a persistent private `JWT_SECRET`, and supply a secured MongoDB connection string through private deployment settings. Do not use the development Compose configuration as a public production deployment.
 
 ## Getting started in the app
 

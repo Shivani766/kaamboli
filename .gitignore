@@ -5,6 +5,9 @@ server/data/store.json
 client/dist/
 server/data/*.tmp
 .env
+.env.*
+!.env.example
 server/.env
-server/.env.example
+server/.env.*
+!server/.env.example
 *.log
