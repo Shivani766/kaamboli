@@ -49,13 +49,19 @@ KaamBoli is a multi-user construction project management app for site supervisor
 
 Speech recognition and speech synthesis availability depends on the browser, operating system, microphone permission, and network. For microphone access, use a supported browser such as Chrome. A deployed site generally needs HTTPS; localhost is treated as a secure development context by modern browsers.
 
+## Why Wispr Flow Is Central to KaamBoli's Evolution
+Current Prototype vs. Wispr Flow Production Upgrade
+Current Build (Zero-Key Ready): Our Round 2 working prototype uses browser Web Speech API for speech capture paired with a deterministic local Hinglish parser and optional Google Gemini API (gemini-2.0-flash) for structured entity extraction—ensuring anyone cloning our public GitHub repo can run it immediately without secret keys.
+
+Proposed Wispr Flow Integration: Active construction sites suffer from heavy background noise (drills, concrete mixers, traffic), rapid code-switching between Hindi and English, and domain-specific vocabulary (Mistri, Sariya, Reti, Gitti, Trolley, Kharcha). Integrating Wispr Flow's context-aware speech engine and custom dictionary will replace raw browser transcription with noise-resilient, low-latency Hinglish recognition—making KaamBoli a reliable daily work-management companion across Indian job sites.
+
 ## Technology
 
 - **Frontend:** React 18, Vite, Tailwind CSS, Lucide React
 - **Backend:** Node.js, Express
 - **Database:** MongoDB via Mongoose
 - **Authentication:** bcryptjs, JWT, HTTP-only cookies
-- **Voice:** Browser Web Speech API and SpeechSynthesis API; optional Google Gemini API
+- **Voice:** Browser Web Speech API and SpeechSynthesis API; optional Google Gemini API,Wisperflow API
 - **Development:** npm workspaces and concurrently
 
 The frontend development server proxies `/api` requests to the Express API at `http://localhost:5000`.
@@ -255,6 +261,14 @@ Configure `RESEND_API_KEY` and `RESET_FROM_EMAIL` on the server, and ensure the 
 ## Build and verification
 
 Create an optimized frontend build:
+<img width="1920" height="1090" alt="login register" src="https://github.com/user-attachments/assets/9dfe93ab-5761-4f51-b05d-d33649d157e2" />
+<img width="1920" height="1020" alt="create project" src="https://github.com/user-attachments/assets/302c4f11-c603-4003-b2d8-8a9744f8291e" />
+<img width="1920" height="1020" alt="main dashboard" src="https://github.com/user-attachments/assets/5304afc7-8ad8-43fc-bdbc-bcd41ef66855" />
+<img width="1920" height="1020" alt="voice assistant" src="https://github.com/user-attachments/assets/04815591-1437-490a-a886-6f5b5f9ef563" />
+<img width="1920" height="1020" alt="worker management" src="https://github.com/user-attachments/assets/20ee6547-a747-4c44-9ab6-fe80576f6d22" />
+<img width="1920" height="1020" alt="Screenshot 2026-11-30 125117" src="https://github.com/user-attachments/assets/52373d10-8a78-44f0-9d11-f1d479cead90" />
+<img width="1920" height="1020" alt="payment" src="https://github.com/user-attachments/assets/36435868-76ba-4463-9f72-54c179e33c64" />
+<img width="1920" height="1020" alt="report" src="https://github.com/user-attachments/assets/377bdcbf-93d2-470c-8d50-119b33db507c" />
 
 ```bash
 npm run build
