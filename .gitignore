@@ -1,0 +1,10 @@
+node_modules/
+client/node_modules/
+server/node_modules/
+server/data/store.json
+client/dist/
+server/data/*.tmp
+.env
+server/.env
+server/.env.example
+*.log
